@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JobPilot</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ec4899%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237c3aed%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M14%2033%2050%2016%2041%2050%2031%2039%2023%2044%2025%2035z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M25%2035%2050%2016%2031%2039z%22%20fill%3D%22%23f9a8d4%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Panel para seguir postulaciones de empleo remoto. Tablero oscuro con efecto de vidrio en morado y fucsia. Muestra un tablero por estados con logos y etiquetas de estado, cifras clave, el detalle de cada oferta con pago, requisitos, beneficios, ubicación y el CV enviado, una sección que separa LinkedIn de las demás plataformas con su forma de seguimiento, y una guía de plataformas. Se parece a un tablero kanban o un CRM personal de búsqueda de trabajo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday personal tracker, confident and polished
+   IDEA a night-mode recruiting board: frosted glass tickets floating over a violet-fuchsia glow
+   PICTURE the pipeline strip and the glass kanban board with brand badges
+   COLOUR deep plum ground #0d0716, violet #7c3aed, fuchsia #e11d8f, glass white at 6-12%; status hues per stage
+   TYPE Manrope 800 for titles and figures, Manrope for text
+   LAYOUT title + glass KPI tiles, pipeline strip, tabs, board; phone stacks */
+:root{color-scheme:dark;--bg:#0d0716;--ink:#f6f0ff;--mut:#b9a8d6;--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.1);--vio:#8b5cf6;--fuc:#ec4899;--yel:#f472b6;--ia:#a78bfa;--va:#34d3a6;--dev:#f472b6;--ok:#34d3a6;--bad:#fb7185;--card:rgba(255,255,255,.05)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 8% -10%,rgba(139,92,246,.55),transparent 60%),radial-gradient(700px 520px at 100% 10%,rgba(236,72,153,.45),transparent 60%),radial-gradient(800px 600px at 50% 110%,rgba(91,33,182,.5),transparent 60%),var(--bg)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;text-wrap:balance;background:linear-gradient(90deg,#fff,#f9a8d4 60%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0;font-size:15px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 10px 30px rgba(10,0,30,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px}
+.kpi{padding:14px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.kpi:first-child{background:linear-gradient(135deg,rgba(236,72,153,.55),rgba(139,92,246,.45));border-color:rgba(255,255,255,.25)}
+.kpi b{display:block;font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi:first-child span{color:#fde7f3}
+.pipe{display:flex;height:44px;border-radius:14px;overflow:hidden;margin-top:22px;background:var(--glass);border:1px solid var(--line)}
+.seg{display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;color:#fff;transition:flex-grow .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 14px}
+.tabs{display:flex;gap:4px;background:var(--glass);border:1px solid var(--line);padding:4px;border-radius:14px;backdrop-filter:blur(14px)}
+.tabs button,.chip{font:600 15px Manrope,sans-serif;border:0;background:none;color:var(--ink);padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--fuc),var(--vio));box-shadow:0 4px 14px rgba(236,72,153,.35)}
+.chip{border:1px solid var(--line);border-radius:999px;font-size:14px;padding:8px 14px;background:var(--glass)}
+.chip[aria-pressed=true]{background:#fff;color:#2a0f3d;border-color:#fff}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+select option{color:#111}
+input::placeholder{color:var(--mut)}
+#q{flex:1 1 200px;max-width:320px;margin-left:auto}
+:focus-visible{outline:3px solid var(--fuc);outline-offset:2px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x mandatory}
+.col{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:18px;padding:10px;scroll-snap-align:start;min-height:240px}
+.col h3{font-size:14px;margin:4px 6px 12px;display:flex;justify-content:space-between;align-items:center}
+.col h3 em{font-style:normal;color:var(--mut);background:var(--glass2);border-radius:999px;padding:0 9px;font-size:13px}
+.tk{display:block;width:100%;text-align:left;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer;font:inherit;color:inherit;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 22px rgba(10,0,30,.3);transition:transform .15s,border-color .15s}
+.tk:hover{transform:translateY(-2px);border-color:rgba(244,114,182,.6)}
+.th{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.logo{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:800 15px Manrope,sans-serif;color:#fff;background:var(--lc,#6d28d9);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px rgba(0,0,0,.3);letter-spacing:-.02em}
+.logo.lg{width:52px;height:52px;font-size:19px;border-radius:14px}
+.tk .co{font-size:13px;color:var(--mut);line-height:1.3}
+.tk .ro{font-weight:700;line-height:1.3}
+.tk .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;margin-top:8px}
+.tag{border-radius:999px;padding:2px 9px;background:var(--glass2);border:1px solid var(--line);max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.tag.need{background:var(--fuc);color:#fff;border-color:transparent;font-weight:700}
+.fit.need{background:rgba(236,72,153,.28);border-color:rgba(244,114,182,.7)}
+.tk,.tk *{min-width:0}
+.tk .ro,.tk .co{overflow-wrap:anywhere}
+.guide{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:14px}
+.guide b{color:#f9a8d4}
+.guide ul{margin:6px 0 0;padding-left:18px}
+@media (max-width:760px){.top{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.srcs,.facts{grid-template-columns:1fr}.board{grid-auto-flow:row;grid-auto-columns:auto;overflow-x:visible}.col{min-height:0}#q{max-width:none;margin-left:0;flex-basis:100%}.pipe .seg{font-size:11px;padding:0 6px}.cvbox{flex-direction:column;align-items:stretch}dialog{width:96vw;max-height:92vh}}
+.st{border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;color:#fff;background:var(--sc);box-shadow:0 0 12px color-mix(in srgb,var(--sc) 60%,transparent)}
+.srcb{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink)}
+.srcb i{font:800 13px/1 Manrope,sans-serif;font-style:normal;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--vio);color:#fff}
+.srcb i.li{background:#0a66c2;font:700 15px/1 Arial,Helvetica,sans-serif;letter-spacing:-.04em;padding-top:2px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.pay{font-weight:700;color:#fbcfe8}
+.foot{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;padding:6px}
+.scroll{overflow-x:auto}
+.tbl{border-radius:18px;padding:6px 10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:10px 8px}
+td{border-bottom:1px solid rgba(255,255,255,.06);padding:10px 8px;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.04)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
+.el{font-weight:700;white-space:nowrap}.el.si{color:var(--ok)}.el.no{color:var(--bad)}
+a{color:#f9a8d4}
+.note{font-size:14px;color:var(--mut);margin:10px 0}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.pc{padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:6px}
+.pc .th{margin:0}
+.pc p{margin:0;font-size:14px;color:var(--mut)}
+dialog{border:1px solid rgba(244,114,182,.35);padding:0;border-radius:24px;margin:auto;height:auto;max-height:88vh;width:min(760px,94vw);overflow:auto;background:rgba(24,12,40,.86);color:var(--ink);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05),0 0 60px rgba(236,72,153,.18)}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+dialog::backdrop{background:rgba(8,2,20,.6);backdrop-filter:blur(3px)}
+.dh{padding:22px 22px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:linear-gradient(135deg,rgba(236,72,153,.25),rgba(139,92,246,.2));backdrop-filter:blur(20px);z-index:1}
+.dh h2{font-size:24px;line-height:1.15;margin:4px 0 8px;letter-spacing:-.01em}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font-size:22px;cursor:pointer}
+.db{padding:18px 22px 40px}
+.db h4{font-size:13px;color:#f9a8d4;margin:20px 0 8px;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts div{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.facts b{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+ul.l{margin:0;padding-left:18px;font-size:15px}
+.fit{border-radius:12px;padding:10px 12px;font-size:15px;background:linear-gradient(135deg,rgba(236,72,153,.18),rgba(139,92,246,.18));border:1px solid rgba(244,114,182,.35)}
+.cvbox{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:var(--glass);border-radius:14px;padding:12px}
+.btn{font:700 15px Manrope,sans-serif;border:0;border-radius:12px;padding:11px 16px;min-height:44px;cursor:pointer;background:linear-gradient(135deg,var(--fuc),var(--vio));color:#fff;text-decoration:none;display:inline-flex;align-items:center;box-shadow:0 6px 18px rgba(236,72,153,.35)}
+.btn.alt{background:var(--glass2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid rgba(244,114,182,.35)}
+.tl li{position:relative;padding:0 0 12px 16px;font-size:14px}
+.tl li::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--fuc);box-shadow:0 0 10px var(--fuc)}
+.tl time{color:var(--mut);font-size:13px;display:block}
+.status{font-size:13px;color:var(--mut);margin-top:10px}
+.srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.src{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:16px;border-radius:18px;cursor:pointer;font:inherit;color:inherit;width:100%}
+.src[aria-pressed=true]{border-color:rgba(244,114,182,.8);box-shadow:0 0 0 2px rgba(244,114,182,.35),0 10px 30px rgba(10,0,30,.35)}
+.src h3{margin:0;font-size:17px}.src .n{font-size:30px;font-weight:800;line-height:1.1}
+.src p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.src .mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.how{margin-top:10px;font-size:14px;padding:12px 14px;border-radius:14px}
+.how ol{margin:6px 0 0;padding-left:18px}
+.cvd{margin:auto;width:min(860px,96vw);height:94vh;max-height:94vh;border-radius:20px;border:1px solid var(--line)}
+.cvh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(24,12,40,.95);z-index:1}
+.cvb{padding:14px;overflow:auto;height:calc(100% - 70px)}
+.cvb canvas{display:block;width:100%;height:auto;border-radius:8px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);margin:0 auto 14px}
+@media(max-width:860px){.top{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#q{max-width:none;margin-left:0}}
+@media(max-width:600px){.srcs{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);flex:none}.facts{grid-template-columns:1fr}dialog{border-radius:0}.seg{font-size:0;padding:0}}
+@media(prefers-reduced-motion:reduce){.seg,.tk{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>JobPilot</h1>
+      <p class="sub" id="upd">Claude busca, postula y revisa respuestas cada día a las 8:00 a.m. y a las 12:00 p.m. (Bogotá).</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="pipe" id="pipe" aria-label="Postulaciones por estado"></div>
+  <div class="legend" id="legend"></div>
+  <details class="guide glass"><summary><b>¿Qué significa cada estado?</b></summary><ul>
+   <li><b>Falta tu respuesta:</b> encontré la oferta y dejé la postulación lista, pero no la puedo enviar sin algo tuyo (un dato que no tengo, como tu promedio o salario, o tu sí para aceptar los términos de la empresa). Abre la tarjeta: arriba dice exactamente qué falta. Respóndeme en el chat o pulsa "Aprobar, postúlame".</li>
+   <li><b>Aprobada:</b> ya me diste el sí; la envío en la próxima ronda.</li>
+   <li><b>Postulada:</b> ya envié tu CV adaptado. Ahora toca esperar respuesta.</li>
+   <li><b>En proceso:</b> la empresa respondió (prueba, entrevista o mensaje).</li>
+   <li><b>Oferta / Cerrada:</b> te ofrecieron el puesto, o la descarté o la rechazaron.</li>
+   <li><b>"Empleo verificado" o "Solicitud sencilla" en LinkedIn:</b> verificado significa que LinkedIn confirmó que la empresa es real; solicitud sencilla es que se postula dentro de LinkedIn sin ir a otra página.</li>
+  </ul></details>
+  <div class="srcs" id="srcs"></div>
+  <div class="how glass" id="how" hidden></div>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-tablero" aria-selected="true" data-v="tablero">Tablero</button>
+      <button role="tab" id="t-lista" aria-selected="false" data-v="lista">Lista</button>
+      <button role="tab" id="t-plataformas" aria-selected="false" data-v="plataformas">Plataformas</button>
+    </div>
+    <div class="row" id="cats"></div>
+    <input id="q" type="search" placeholder="Buscar empresa, cargo o plataforma" aria-label="Buscar">
+  </div>
+
+  <div id="v-tablero"><div class="board" id="board"></div></div>
+  <div id="v-lista" hidden><div class="scroll glass tbl"><table class="stack"><thead><tr><th>Fecha</th><th>Cargo</th><th>Empresa</th><th>Tipo</th><th>Pago</th><th>Ubicación</th><th>Estado</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+  <div id="v-plataformas" hidden>
+    <p class="note">Investigación del 9 de diciembre de 2026. Pagos según fuentes públicas: varían por proyecto, país y evaluación. "Colombia" indica si las fuentes confirman que aceptan personas que viven allí.</p>
+    <div class="pg" id="plat"></div>
+  </div>
+  <p class="status" id="st">Cargando postulaciones…</p>
+</div></section>
+
+<dialog id="dlg" aria-labelledby="dt"><div id="dc"></div></dialog>
+<dialog id="cvd" class="cvd" aria-label="CV"><div class="cvh"><b id="cvt">CV</b><button class="x" id="cvx" aria-label="Cerrar" style="position:static">×</button></div><div id="cvb" class="cvb"><p class="status">Cargando CV…</p></div></dialog>
+
+<script src="../datos/postulaciones.js"></script>
+<script>
+{
+const ESTADOS=[
+ {k:'confirmar',n:'Falta tu respuesta',c:'#8b7aa8'},
+ {k:'aprobada',n:'Aprobada, por enviar',c:'#f59e0b'},
+ {k:'postulada',n:'Postulada',c:'#8b5cf6'},
+ {k:'proceso',n:'En proceso',c:'#ec4899'},
+ {k:'oferta',n:'Oferta',c:'#10b981'},
+ {k:'cerrada',n:'Cerrada',c:'#64587a'}];
+const CATS={ia:{n:'Entrenamiento de IA',v:'--ia'},va:{n:'Asistente virtual',v:'--va'},dev:{n:'Desarrollo y datos',v:'--dev'}};
+const PLAT=[
+ ['Outlier (Scale AI)','https://outlier.ai','ia','USD 12–35/h; expertos hasta 200','Sí','PayPal, AirTM','Ya tienes experiencia aquí. Revisa si tu cuenta sigue activa y si hay proyectos en español o de código.'],
+ ['Mercor','https://work.mercor.com','ia','USD 35–250/h; mediana 78','Probable','Stripe o Wise, semanal','Entrevista en video con IA. Tiene vacantes de tutor de español y expertos bilingües.'],
+ ['micro1','https://www.micro1.ai','ia','USD 25–200/h','Probable','Deel, quincenal','Apunta a LatAm. Entrevista con IA y prueba técnica. Roles de software y evaluación de código.'],
+ ['Alignerr (Labelbox)','https://www.alignerr.com','ia','USD 10–280/h; mediana 48','Depende del proyecto','Stripe o PayPal, semanal','Muchos roles de español, pero varios exigen vivir en EE. UU. o España. Prueba de un solo intento.'],
+ ['DataAnnotation','https://www.dataannotation.tech','ia','Hasta USD 40/h (español)','Por confirmar','PayPal, semanal','Paga muy bien, pero históricamente solo acepta EE. UU., Reino Unido, Canadá, Australia y NZ.'],
+ ['Mindrift (Toloka)','https://mindrift.ai','ia','USD 15–100/h en proyectos','Sí','Payoneer, quincenal','Proyectos de redacción y evaluación; publica vacantes en español.'],
+ ['TELUS Digital AI','https://www.telusdigital.com/careers','ia','USD 8–20/h','Sí','Transferencia, mensual','Evaluación de búsquedas y anuncios. Fuerte en Latinoamérica; el español paga más.'],
+ ['Welocalize','https://www.welocalize.com/careers','ia','Por proyecto','Sí','Varía','Ha publicado "Spanish Latin America Data Trainer".'],
+ ['OpenTrain AI','https://www.opentrain.ai/es/jobs/','ia','USD 15/h y más','Sí, global','Según el cliente','Bolsa de trabajos de IA en español. Lee bien qué datos personales pide cada proyecto.'],
+ ['SME Careers','https://smecareers.com','ia','USD 15–150/h según país','Probable','Deel, semanal','Entrevista con IA de 15 minutos; la espera de proyecto puede tomar semanas.'],
+ ['OneForma','https://www.oneforma.com','ia','USD 3–12/h','Sí','Payoneer o PayPal','Muchas tareas en español; pago bajo pero entrada fácil.'],
+ ['Appen','https://www.appen.com','ia','USD 3–15/h','Sí','Payoneer','Volumen irregular; útil como respaldo.'],
+ ['Handshake AI','https://joinhandshake.com','ia','USD 30–300/h','No','Stripe','Solo residentes en EE. UU.'],
+ ['aitrainer.work','https://aitrainer.work/jobs/colombia','ia','Agregador','Filtro Colombia','No aplica','Junta cientos de vacantes de IA abiertas a Colombia; lo uso en la búsqueda diaria.'],
+ ['Wing Assistant','https://jobs.lever.co/getwingapp','va','USD 600–760/mes','Sí','Mensual','Asistentes para clientes de EE. UU., 20–40 h/semana.'],
+ ['Valatam','https://apply.workable.com/valatam','va','USD 696–1.044/mes','Sí','Mensual','Pide inglés C1.'],
+ ['Workana','https://www.workana.com','va','Por proyecto','Sí','Varía','Freelance en español: asistencia, datos, desarrollo.'],
+ ['Get on Board','https://www.getonbrd.com/empleos','dev','Suele mostrar salario','Sí','Empleo o contrato','Tecnología en LatAm, muchas vacantes remotas con rango salarial.'],
+ ['Torre','https://torre.ai/sub/RemotoLatAmDev/jobs','dev','Varía','Sí','Varía','Comunidad de empleos remotos de desarrollo para LatAm.'],
+ ['LinkedIn Empleos','https://www.linkedin.com/jobs/','dev','Varía','Sí','Varía','Postulo con tu sesión, a ritmo humano y con tu visto bueno.'],
+ ['Computrabajo / elempleo','https://co.computrabajo.com','dev','COP','Sí','Nómina','Ofertas colombianas, incluidas remotas de analista y desarrollo junior.']];
+
+const BRAND={linkedin:['in','#0a66c2'],outlier:['O','#1f1f1f'],dataannotation:['DA','#4f46e5'],opentrain:['OT','#0f766e'],wing:['W','#2563eb'],mercor:['M','#111827'],micro1:['m1','#7c3aed'],alignerr:['Al','#0ea5e9'],mindrift:['Mi','#16a34a'],telus:['T','#4b286d'],welocalize:['We','#00a3e0'],opentrainai:['OT','#0f766e'],sme:['SME','#334155'],oneforma:['1F','#e11d48'],appen:['Ap','#0ea5a4'],handshake:['H','#d4f34a'],aitrainer:['AI','#9333ea'],valatam:['V','#f97316'],workana:['Wk','#ff6a00'],getonbrd:['GoB','#3b3aa0'],torre:['T','#cddc39'],computrabajo:['CT','#0b5fff'],botkers:['B','#111111'],lever:['Lv','#4a5568']};
+const brandOf=i=>{for(const k of [i.logo,i.empresa,i.fuente].map(x=>(x||'').toLowerCase()).filter(Boolean))for(const b in BRAND)if(k.includes(b))return BRAND[b];const n=(i.empresa||i[0]||'?').replace(/[^A-Za-zÁÉÍÓÚÑ0-9 ]/g,'').split(' ').filter(Boolean);return[(n[0]?.[0]||'?')+(n[1]?.[0]||''),'#6d28d9']};
+const logo=(i,lg)=>{const[t,c]=brandOf(i);return `<span class="logo${lg?' lg':''}" style="--lc:${c};${['#d4f34a','#cddc39'].includes(c)?'color:#111':''}" aria-hidden="true">${esc(t)}</span>`};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>(typeof u==='string'&&(u.startsWith('https://')||/^\.\.\/[\w\-./]+$/.test(u)))?u:'';
+const est=k=>ESTADOS.find(e=>e.k===k)||ESTADOS[0];
+const catC=c=>`var(${(CATS[c]||CATS.dev).v})`;
+const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
+let items=[],view='tablero',cat='',q='',src='',db=null,open=null;
+
+const isLI=i=>/linkedin/i.test((i.fuente||'')+(i.url||''));
+function filtered(){return items.filter(i=>(!src||(src==='li')===isLI(i))&&(!cat||i.cat===cat)&&(!q||[i.empresa,i.cargo,i.fuente].join(' ').toLowerCase().includes(q)))}
+
+function render(){
+ const f=filtered();
+ const n=k=>f.filter(i=>i.estado===k).length;
+ const enviadas=f.filter(i=>['postulada','proceso','oferta','cerrada'].includes(i.estado)).length;
+ const wk=new Date();wk.setDate(wk.getDate()-7);
+ const semana=f.filter(i=>i.fechaPostulacion&&new Date(i.fechaPostulacion+'T12:00')>=wk).length;
+ $('#kpis').innerHTML=[[n('confirmar'),'necesitan tu respuesta'],[enviadas,'postulaciones enviadas'],[semana,'en los últimos 7 días'],[n('proceso')+n('oferta'),'con respuesta activa']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+ const tot=f.length||1;
+ $('#pipe').innerHTML=ESTADOS.map(e=>{const c=n(e.k);return c?`<div class="seg" style="flex-grow:${c};background:${e.c}" title="${e.n}: ${c}">${c} ${e.n}</div>`:''}).join('')||'<div class="seg" style="color:var(--mut)">Aún no hay postulaciones</div>';
+ $('#legend').innerHTML=ESTADOS.map(e=>`<span><i style="background:${e.c}"></i>${e.n} (${n(e.k)})</span>`).join('');
+ const grp=k=>items.filter(i=>(k==='li')===isLI(i)).filter(i=>!cat||i.cat===cat);
+ const mini=l=>ESTADOS.filter(e=>l.some(i=>i.estado===e.k)).map(e=>`<span class="st" style="--sc:${e.c}">${l.filter(i=>i.estado===e.k).length} ${esc(e.n)}</span>`).join('');
+ $('#srcs').innerHTML=[['li','LinkedIn','Solicitud sencilla y ofertas publicadas en LinkedIn',{empresa:'linkedin'}],['otras','Otras plataformas','Alignerr, Outlier, DataAnnotation, portales y sitios de empresas',{empresa:'Otras plataformas'}]].map(([k,t,d,lg])=>{const l=grp(k);return `<button class="src glass" data-src="${k}" aria-pressed="${src===k}">${logo(lg,true)}<div><h3>${t}</h3><div class="n">${l.length}</div><p>${d}</p><div class="mini">${mini(l)||'<span class="tag">Sin postulaciones aún</span>'}</div></div></button>`}).join('');
+ const HOW={li:'<b>Cómo hago seguimiento en LinkedIn</b><ol><li>Cada mañana reviso <a href="https://www.linkedin.com/my-items/saved-jobs/?cardType=APPLIED" target="_blank" rel="noopener">Mis empleos, Solicitados</a>: ahí LinkedIn marca si la empresa vio tu solicitud o la descartó.</li><li>Leo tus mensajes de LinkedIn por si un reclutador escribe.</li><li>Paso cada novedad a la tarjeta (Visto, Entrevista, Rechazada) y te lo resumo en el chat.</li></ol>',otras:'<b>Cómo hago seguimiento en otras plataformas</b><ol><li>Entro al panel de cada plataforma (Alignerr, Outlier, Mercor…) para ver si hay pruebas pendientes, proyectos asignados o rechazos.</li><li>Reviso tu correo si lo dejas abierto en Chrome, porque estas plataformas avisan casi todo por email.</li><li>Si hay una prueba que debes hacer tú, la tarjeta pasa a En proceso con el enlace.</li></ol>'};
+ $('#how').hidden=!src; $('#how').innerHTML=src?HOW[src]:'';
+ $('#cats').innerHTML=[['','Todas'],...Object.entries(CATS).map(([k,v])=>[k,v.n])].map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${l}</button>`).join('');
+ $('#board').innerHTML=ESTADOS.map(e=>{const l=f.filter(i=>i.estado===e.k).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  return `<div class="col"><h3><span><span class="dot" style="--c:${e.c}"></span>${e.n}</span><em>${l.length}</em></h3>${l.map(card).join('')||'<div class="empty">Nada aquí todavía</div>'}</div>`}).join('');
+ $('#rows').innerHTML=f.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(i=>`<tr class="click" data-id="${esc(i.id)}" tabindex="0"><td data-l="Fecha">${esc(fmtD(i.fechaPostulacion||i.fecha))}</td><td data-l="Cargo"><b>${esc(i.cargo)}</b></td><td data-l="Empresa"><span class="row" style="flex-wrap:nowrap">${logo(i)}${esc(i.empresa)}</span></td><td data-l="Tipo"><span class="dot" style="--c:${catC(i.cat)}"></span>${esc((CATS[i.cat]||{}).n)}</td><td data-l="Pago" class="pay">${esc(i.pago)}</td><td data-l="Ubicación">${esc(i.ubicacion)}</td><td data-l="Estado"><span class="st" style="--sc:${est(i.estado).c}">${esc(est(i.estado).n)}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Sin resultados</td></tr>';
+ $('#plat').innerHTML=PLAT.filter(p=>!cat||p[2]===cat).filter(p=>!q||p.join(' ').toLowerCase().includes(q)).map(p=>`<div class="pc glass"><div class="th">${logo({empresa:p[0]},true)}<div><a href="${p[1]}" target="_blank" rel="noopener"><b>${esc(p[0])}</b></a><div class="co" style="font-size:13px;color:var(--mut)"><span class="dot" style="--c:${catC(p[2])}"></span>${esc(CATS[p[2]].n)}</div></div></div><div class="row"><span class="tag pay">${esc(p[3])}</span><span class="tag">Colombia: <span class="el ${p[4].startsWith('Sí')?'si':p[4]==='No'?'no':''}">${esc(p[4])}</span></span></div><p>${esc(p[5])}. ${esc(p[6])}</p></div>`).join('');
+ for(const v of ['tablero','lista','plataformas']){$('#v-'+v).hidden=view!==v;$('#t-'+v).setAttribute('aria-selected',view===v)}
+ if(open)detail(open,true);
+}
+function card(i){const e=est(i.estado);return `<button class="tk" data-id="${esc(i.id)}"><div class="th">${logo(i)}<div><div class="ro">${esc(i.cargo)}</div><div class="co">${esc(i.empresa)} · ${esc(i.fuente)}</div></div></div><div class="meta"><span class="tag pay">${esc(i.pago)}</span><span class="tag">${esc(i.ubicacion)}</span>${i.estado==='confirmar'&&(i.falta||i.respuesta)?`<span class="tag need">Te necesito: ${esc(i.falta||'abre para ver qué falta')}</span>`:''}</div><div class="foot"><span class="st" style="--sc:${e.c}">${esc(e.n)}</span><span class="srcb">${isLI(i)?'<i class="li" aria-hidden="true">in</i>LinkedIn':'<i aria-hidden="true">'+esc((i.fuente||'?').replace(/^https?:\/\//,'').charAt(0).toUpperCase())+'</i>'+esc(i.fuente||'')}</span><span>${esc(fmtD(i.fechaPostulacion||i.fecha))}${i.cvNombre?' · CV adaptado':''}</span></div></button>`}
+
+function detail(id,refresh){
+ const i=items.find(x=>x.id===id);if(!i)return;open=id;const e=est(i.estado);
+ const cv=safeUrl(i.cvUrl),url=safeUrl(i.url);
+ $('#dc').innerHTML=`<div class="dh" style="--c:${catC(i.cat)}"><button class="x" id="cl" aria-label="Cerrar">×</button><div class="row" style="flex-wrap:nowrap;margin-right:48px">${logo(i,true)}<div><div class="co">${esc(i.empresa)} · ${esc((CATS[i.cat]||{}).n)}</div><h2 id="dt">${esc(i.cargo)}</h2></div></div>
+ <div class="row"><span class="st" style="--sc:${e.c}">${esc(e.n)}</span>${url?`<a href="${url}" target="_blank" rel="noopener">Ver oferta en ${esc(i.fuente)}</a>`:''}</div></div>
+ <div class="db">
+ ${i.respuesta?`<h4 style="margin-top:0">${i.estado==='confirmar'?'Qué necesito de ti':'Nota'}</h4><div class="fit need" style="margin-bottom:12px">${esc(i.respuesta)}</div>`:''}
+ ${i.estado==='confirmar'?`<div class="row" style="margin-bottom:6px"><button class="btn" data-set="aprobada">Aprobar, postúlame</button><button class="btn alt" data-set="cerrada">Descartar</button></div>`:''}
+ <h4>Resumen</h4><p style="margin:0">${esc(i.resumen)}</p>
+ <div class="facts" style="margin-top:12px"><div><b>Pago</b>${esc(i.pago)}</div><div><b>Modalidad</b>${esc(i.modalidad)}</div><div><b>Ubicación</b>${esc(i.ubicacion)}</div><div><b>Idioma</b>${esc(i.idioma)}</div><div><b>Encontrada</b>${esc(fmtD(i.fecha))}</div><div><b>Postulada</b>${esc(i.fechaPostulacion?fmtD(i.fechaPostulacion):'Aún no')}</div></div>
+ ${i.encaje?`<h4>Qué tan bien encajas</h4><div class="fit">${esc(i.encaje)}</div>`:''}
+ <h4>Lo que piden</h4><ul class="l">${(i.requisitos||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+ <h4>Lo que ofrecen</h4><ul class="l">${(i.beneficios||[]).map(r=>`<li>${esc(r)}</li>`).join('')||'<li>No lo indican</li>'}</ul>
+ <h4>CV ${i.estado==='confirmar'||i.estado==='aprobada'?'preparado':'enviado'}</h4><div class="cvbox"><div><b>${esc(i.cvNombre||'Sin CV')}</b><div class="co">${esc(i.cvCambios||'')}</div></div>${cv?(cv.startsWith('/_blob/')?`<button class="btn alt" data-cv="${cv}" data-cvn="${esc(i.cvNombre||'CV')}">Ver CV</button>`:`<a class="btn alt" href="${cv}" target="_blank" rel="noopener">Abrir</a>`):''}</div>
+ <h4>Cómo le hago seguimiento</h4><p style="margin:0;font-size:15px">${esc(i.seguimiento||(isLI(i)?'Reviso a diario el estado en LinkedIn (Mis empleos, Solicitados) y tus mensajes de LinkedIn.':'Reviso a diario el panel de '+(i.fuente||'la plataforma')+' y tu correo para ver pruebas, proyectos o respuestas.'))}</p>
+ <h4>Cambiar estado</h4><div class="row"><select id="es" aria-label="Estado">${ESTADOS.map(x=>`<option value="${x.k}" ${x.k===i.estado?'selected':''}>${x.n}</option>`).join('')}</select></div>
+ <h4>Historial</h4><ol class="tl" style="--c:${catC(i.cat)}">${(i.historial||[]).slice().reverse().map(h=>`<li><time>${esc(fmtD(h.f))}</time>${esc(h.t)}</li>`).join('')}</ol>
+ <div class="row"><input id="nt" placeholder="Agregar nota (ej.: me escribieron por correo)" aria-label="Nota" style="flex:1"><button class="btn alt" id="addn">Guardar</button></div>
+ <p class="status" id="ds"></p></div>`;
+ if(!refresh&&!$('#dlg').open)$('#dlg').showModal();
+}
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+async function save(id,patch,nota){
+ const i=items.find(x=>x.id===id);if(!i)return;
+ const hist=[...(i.historial||[]),...(nota?[{f:today(),t:nota}]:[])];
+ const data={...patch,historial:hist};
+ Object.assign(i,data);render();
+ try{const ov=JSON.parse(localStorage.getItem('postulaciones-cambios')||'{}');ov[id]={...(ov[id]||{}),...data,_t:new Date().toISOString()};localStorage.setItem('postulaciones-cambios',JSON.stringify(ov));$('#ds').textContent='Guardado en este navegador.'}catch(err){$('#ds').textContent='Este navegador no permitió guardar el cambio.'}
+}
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button,tr.click');if(!t)return;
+ if(t.dataset.src){src=src===t.dataset.src?'':t.dataset.src;render()}
+ else if(t.dataset.v){view=t.dataset.v;render()}
+ else if(t.dataset.c!==undefined&&t.classList.contains('chip')){cat=t.dataset.c;render()}
+ else if(t.classList.contains('tk')||t.matches('tr.click'))detail(t.dataset.id);
+ else if(t.dataset.cv){showCv(t.dataset.cv,t.dataset.cvn)}
+ else if(t.id==='cl'){$('#dlg').close()}
+ else if(t.dataset.set){const k=t.dataset.set;save(open,{estado:k},k==='aprobada'?'Aprobaste la postulación. Claude la enviará en la próxima ronda.':'Descartaste esta oferta.')}
+ else if(t.id==='addn'){const v=$('#nt').value.trim();if(v){save(open,{},v)}}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('tr.click'))detail(ev.target.dataset.id)});
+document.addEventListener('change',ev=>{if(ev.target.id==='es'){const k=ev.target.value;save(open,{estado:k},'Estado cambiado a: '+est(k).n)}});
+$('#dlg').addEventListener('close',()=>{open=null});
+let pdfLib=null;
+function loadPdfJs(){if(pdfLib)return Promise.resolve(pdfLib);return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';pdfLib=L;ok(L)};s.onerror=ko;document.head.appendChild(s)})}
+async function showCv(url,name){const b=$('#cvb');$('#cvt').textContent=name;b.innerHTML='<p class="status">Cargando CV…</p>';$('#cvd').showModal();
+ try{const[L,buf]=await Promise.all([loadPdfJs(),fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})]);
+  const doc=await L.getDocument({data:new Uint8Array(buf)}).promise;b.innerHTML='';
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;b.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+ }catch(e){b.innerHTML='<p class="status">No se pudo mostrar el CV aquí. También está en tu carpeta Buscar Trabajo, en cv/adaptados.</p>'}}
+$('#cvx').addEventListener('click',()=>$('#cvd').close());
+$('#q').addEventListener('input',ev=>{q=ev.target.value.trim().toLowerCase();render()});
+render();
+(()=>{
+ const base=Array.isArray(window.POSTULACIONES)?window.POSTULACIONES:[];
+ let ov={};try{ov=JSON.parse(localStorage.getItem('postulaciones-cambios')||'{}')}catch(e){}
+ items=base.map(i=>{const o=ov[i.id];return o&&o._t&&o._t.slice(0,10)>=(i.actualizado||'')?{...i,...o}:i});
+ const u=items.map(i=>i.actualizado||'').sort().pop();
+ $('#st').textContent=items.length?'Copia local. Última actualización de Claude: '+fmtD(u)+'. Tus cambios aquí se guardan solo en este navegador.':'Todavía no hay postulaciones en datos/postulaciones.js.';
+ render();
+})();
+}
+</script>
+</body>
+</html>
