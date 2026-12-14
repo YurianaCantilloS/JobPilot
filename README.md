@@ -4,9 +4,9 @@ Panel personal para seguir una búsqueda de empleo remoto: ofertas encontradas, 
 
 ## Vista previa
 
-![JobPilot — Tablero de postulaciones con datos de ejemplo](vista-previa.svg)
+![Tablero de JobPilot con tarjetas de candidaturas ficticias](vista-real.png)
 
-Vista ilustrada del software basada en su interfaz, con datos de ejemplo.
+Captura de la interfaz en ejecución con datos de demostración.
 
 [Ver proyecto en línea](https://jobpilot-seven-omega.vercel.app)
 
