@@ -2,6 +2,14 @@
 
 Panel personal para seguir una búsqueda de empleo remoto: ofertas encontradas, postulaciones enviadas, CV adaptado a cada vacante y estado de cada proceso. Las postulaciones y los CV los prepara un asistente de IA (Claude) en rondas diarias.
 
+## Vista previa
+
+![JobPilot — Tablero de postulaciones con datos de ejemplo](vista-previa.svg)
+
+Vista ilustrada del software basada en su interfaz, con datos de ejemplo.
+
+[Ver proyecto en línea](https://jobpilot-seven-omega.vercel.app)
+
 ## Qué incluye
 
 - `panel/index.html`: el panel (HTML, CSS y JS en un solo archivo). Tablero por estado, vista LinkedIn vs. otras plataformas, detalle de cada postulación en ventana flotante y visor del CV.
